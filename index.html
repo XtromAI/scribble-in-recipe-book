@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Scribble-in Book</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #f5eedc;
+  --bg-card:  #fffdf5;
+  --bg-clip:  #f5f0d0;
+  --bg-alt:   #ede8d8;
+  --bg-nav:   #2c1a0e;
+  --ink:      #2c1a0e;
+  --ink-mid:  #3d2b1f;
+  --ink-muted:#7a5c3a;
+  --border:   #c8b48a;
+  --border-clip: #b8a870;
+  --rule:     #e8d8b8;
+  --margin-line: #e8a090;
+  --nav-link: #c8a87a;
+  --nav-text: #f0e0c0;
+}
+
+body {
+  font-family: 'Playfair Display', serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  background: var(--bg-nav);
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-title {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  color: var(--nav-text);
+  font-size: 17px;
+  cursor: pointer;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.nav-links {
+  display: flex;
+  gap: 0;
+}
+.nav-link {
+  color: var(--nav-link);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 0.85rem;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid transparent;
+  font-family: 'Playfair Display', serif;
+  font-weight: 400;
+  transition: color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.nav-link:hover { color: var(--nav-text); }
+.nav-link.active { color: var(--nav-text); border-bottom-color: var(--nav-link); }
+
+@media (max-width: 480px) {
+  nav {
+    padding: 0 0.75rem;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 52px;
+  }
+  .nav-title {
+    font-size: 14px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-links {
+    flex-shrink: 0;
+  }
+  .nav-link {
+    padding: 0 0.5rem;
+    font-size: 12px;
+    height: 52px;
+  }
+}
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* HERO */
+.hero {
+  background: var(--bg);
+  padding: 3rem 2rem 2.5rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.hero-eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+.hero-title {
+  font-size: 44px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 0.6rem;
+}
+.hero-sub {
+  font-size: 15px;
+  color: var(--ink-muted);
+  font-style: italic;
+  max-width: 480px;
+  margin: 0 auto 1.75rem;
+  line-height: 1.6;
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 2.5rem;
+}
+.hero-stat-n {
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--ink);
+  display: block;
+}
+.hero-stat-l {
+  font-size: 11px;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* SECTION */
+.section {
+  padding: 1.75rem 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.section-label {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+.section-label-sub {
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-bottom: 1.25rem;
+  display: block;
+}
+
+/* RECIPE GRID */
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.1rem;
+}
+
+/* HANDWRITTEN CARD */
+.card-hw {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1rem 1rem 1rem 0;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.card-hw:hover { box-shadow: 2px 3px 12px rgba(44,26,14,0.12); }
+.card-hw::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent, transparent 24px, var(--rule) 24px, var(--rule) 25px);
+  pointer-events: none;
+}
+.card-hw::after {
+  content: '';
+  position: absolute;
+  left: 28px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--margin-line);
+  opacity: 0.6;
+}
+.card-hw-inner {
+  position: relative;
+  padding-left: 36px;
+}
+.card-clip {
+  background: var(--bg-clip);
+  border: 1px solid var(--border-clip);
+  border-radius: 2px;
+  padding: 1rem;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.card-clip:hover { box-shadow: 2px 3px 12px rgba(44,26,14,0.12); }
+.card-clip::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--bg-clip) 0,var(--bg-clip) 3px,var(--border-clip) 3px,var(--border-clip) 4px,var(--bg-clip) 4px);
+  opacity: 0.8;
+}
+.card-clip-inner { padding-top: 4px; }
+
+.card-meta {
+  font-size: 10px;
+  color: var(--ink-muted);
+  margin-bottom: 5px;
+  font-style: italic;
+}
+.card-title-hw {
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.card-title-clip {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+.card-ingredients-hw {
+  font-family: 'Caveat', cursive;
+  font-size: 14px;
+  color: var(--ink-mid);
+  line-height: 1.9;
+}
+.card-ingredients-clip {
+  font-size: 12px;
+  color: var(--ink-mid);
+  line-height: 1.75;
+  font-family: 'Playfair Display', serif;
+}
+.card-note-hw {
+  font-family: 'Caveat', cursive;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  font-style: italic;
+  margin-top: 8px;
+}
+.card-attr {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-style: italic;
+  text-align: right;
+  border-top: 1px solid var(--border-clip);
+  padding-top: 6px;
+}
+
+/* CAST GRID */
+.cast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 1rem;
+}
+.cast-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.cast-card:hover { box-shadow: 2px 3px 12px rgba(44,26,14,0.12); }
+.cast-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #f5eedc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-family: 'Playfair Display', serif;
+  margin: 0 auto 10px;
+  font-style: italic;
+}
+.cast-name {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.cast-count {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* CATEGORY FILTER */
+.filter-bar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-alt);
+  padding: 0 1.75rem;
+  overflow-x: auto;
+}
+.filter-btn {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  font-style: italic;
+  transition: color 0.15s, border-color 0.15s;
+}
+.filter-btn:hover { color: var(--ink); }
+.filter-btn.active { color: var(--ink); border-bottom-color: var(--ink-mid); }
+.filter-bar::-webkit-scrollbar { display: none; }
+.filter-bar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* RECIPE DETAIL */
+.detail-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 3rem;
+}
+.detail-back {
+  font-size: 13px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  margin-bottom: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-style: italic;
+}
+.detail-back:hover { color: var(--ink); }
+.detail-card-hw {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2rem 2rem 2rem 0;
+  position: relative;
+  overflow: hidden;
+}
+.detail-card-hw::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(transparent, transparent 28px, var(--rule) 28px, var(--rule) 29px);
+  pointer-events: none;
+}
+.detail-card-hw::after {
+  content: '';
+  position: absolute;
+  left: 36px;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--margin-line);
+  opacity: 0.6;
+}
+.detail-card-hw-inner {
+  position: relative;
+  padding-left: 52px;
+}
+.detail-card-clip {
+  background: var(--bg-clip);
+  border: 1px solid var(--border-clip);
+  border-radius: 2px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+.detail-card-clip::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, var(--bg-clip) 0,var(--bg-clip) 3px,var(--border-clip) 3px,var(--border-clip) 4.5px,var(--bg-clip) 4.5px);
+  opacity: 0.8;
+}
+.detail-card-clip-inner { padding-top: 5px; }
+
+.detail-meta { font-size: 11px; color: var(--ink-muted); font-style: italic; margin-bottom: 8px; }
+.detail-title-hw {
+  font-family: 'Caveat', cursive;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+  margin-bottom: 1.25rem;
+}
+.detail-title-clip {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+}
+.detail-intro {
+  font-size: 13px;
+  color: var(--ink-mid);
+  font-style: italic;
+  line-height: 1.7;
+  margin-bottom: 1.25rem;
+}
+.detail-ingredients-hw {
+  font-family: 'Caveat', cursive;
+  font-size: 17px;
+  color: var(--ink-mid);
+  line-height: 2;
+}
+.detail-ingredients-clip {
+  font-size: 13.5px;
+  color: var(--ink-mid);
+  line-height: 1.85;
+  font-family: 'Playfair Display', serif;
+}
+.detail-ing-item::before { content: '— '; }
+.detail-method-hw {
+  font-family: 'Caveat', cursive;
+  font-size: 16px;
+  color: var(--ink-mid);
+  margin-top: 1rem;
+  line-height: 1.8;
+  font-style: italic;
+}
+.detail-method-clip {
+  font-size: 13.5px;
+  color: var(--ink-mid);
+  font-family: 'Playfair Display', serif;
+  margin-top: 1rem;
+  line-height: 1.85;
+}
+.detail-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.25rem 0;
+}
+.detail-divider-clip {
+  border: none;
+  border-top: 1px solid var(--border-clip);
+  margin: 1.25rem 0;
+}
+.detail-attr {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-style: italic;
+  text-align: right;
+  margin-top: 1rem;
+}
+.detail-note-hw {
+  font-family: 'Caveat', cursive;
+  font-size: 15px;
+  color: var(--ink-muted);
+  font-style: italic;
+  margin-top: 1rem;
+}
+
+/* CAST DETAIL */
+.cast-detail {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 3rem;
+}
+.cast-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.cast-detail-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 20px;
+  color: #f5eedc;
+  flex-shrink: 0;
+}
+.cast-detail-name {
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.cast-detail-desc {
+  font-size: 13px;
+  color: var(--ink-muted);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* CAST PAGE LIST */
+.cast-page .cast-grid { margin-bottom: 0; }
+
+/* EMPTY STATE */
+.empty {
+  text-align: center;
+  padding: 3rem;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* PAGE HEADER for recipes/cast pages */
+.page-header {
+  background: var(--bg);
+  padding: 2rem 1.75rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.page-header h1 {
+  font-size: 30px;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.page-header p {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+/* FOOTER */
+footer {
+  background: var(--bg-nav);
+  color: var(--nav-link);
+  text-align: center;
+  padding: 2rem;
+  font-size: 12px;
+  font-style: italic;
+  margin-top: 4rem;
+}
+footer span { color: var(--nav-text); }
+
+/* ABOUT PAGE */
+.about-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 1.75rem 4rem;
+}
+.about-section {
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.about-section:last-child { border-bottom: none; }
+.about-heading {
+  font-size: 11px;
+  color: var(--ink-muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.about-lead {
+  font-size: 21px;
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.45;
+  margin-bottom: 1.25rem;
+}
+.about-body {
+  font-size: 15px;
+  color: var(--ink-mid);
+  line-height: 1.85;
+  margin-bottom: 0.9rem;
+}
+.about-body em { color: var(--ink); font-style: italic; }
+.about-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+.about-name-chip {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-size: 13px;
+  color: var(--ink-mid);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+}
+.about-counties {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.about-county {
+  font-size: 13px;
+  color: var(--ink-mid);
+  font-style: italic;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.about-timeline {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 14px;
+}
+.about-timeline td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-mid);
+  vertical-align: top;
+  line-height: 1.55;
+}
+.about-timeline td:first-child {
+  color: var(--ink-muted);
+  font-style: italic;
+  white-space: nowrap;
+  padding-right: 1.75rem;
+  font-size: 13px;
+}
+.about-blockquote {
+  border-left: 2px solid var(--border);
+  margin: 1.25rem 0;
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  color: var(--ink-mid);
+  line-height: 1.6;
+}
+
+/* ── PAGE SCAN LIGHTBOX ───────────────────────────────── */
+.scan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--ink-muted);
+  text-decoration: none;
+  font-style: normal;
+  opacity: 0.7;
+  cursor: pointer;
+  border-bottom: 1px dotted var(--border);
+  margin-left: 6px;
+  vertical-align: middle;
+  transition: opacity 0.12s;
+}
+.scan-link:hover { opacity: 1; color: var(--ink); }
+#scan-lb {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: rgba(20,12,6,0.88);
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+}
+#scan-lb.open { display: flex; }
+#scan-lb img {
+  max-width: min(94vw, 680px);
+  max-height: 92vh;
+  border-radius: 2px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  cursor: default;
+}
+#scan-lb-close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  color: rgba(240,224,192,0.7);
+  font-size: 26px;
+  cursor: pointer;
+  line-height: 1;
+  font-family: sans-serif;
+}
+#scan-lb-close:hover { color: #f0e0c0; }
+.detail-scan-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1.25rem;
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 5px 12px;
+  background: none;
+  transition: background 0.12s, color 0.12s;
+}
+.detail-scan-btn:hover { background: var(--bg-alt); color: var(--ink); }
+
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-title" onclick="navigate('home')">The Scribble-in Book</span>
+  <div class="nav-links">
+    <span class="nav-link" id="nav-home" onclick="navigate('home')">Home</span>
+    <span class="nav-link" id="nav-recipes" onclick="navigate('recipes')">Recipes</span>
+    <span class="nav-link" id="nav-about" onclick="navigate('about')">About</span>
+    <span class="nav-link" id="nav-cast" onclick="navigate('cast')">The Cast</span>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="page" id="page-home">
+  <div class="hero">
+    <div class="hero-eyebrow">Trade Mark · Wisconsin · 1916–1956</div>
+    <h1 class="hero-title">The Scribble-in Book</h1>
+    <p class="hero-sub">Handwritten recipes and newspaper clippings from the kitchens of Wisconsin.</p>
+    <div class="hero-stats">
+      <div><span class="hero-stat-n" id="stat-recipes">0</span><span class="hero-stat-l">Recipes</span></div>
+      <div><span class="hero-stat-n" id="stat-hw">0</span><span class="hero-stat-l">Handwritten</span></div>
+      <div><span class="hero-stat-n" id="stat-clip">0</span><span class="hero-stat-l">Clippings</span></div>
+      <div><span class="hero-stat-n" id="stat-contrib">0</span><span class="hero-stat-l">Contributors</span></div>
+    </div>
+  </div>
+
+  <div class="section" style="background:var(--bg-alt);">
+    <div class="section-label">Featured recipes</div>
+    <div class="recipe-grid" id="home-featured"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">The cast</div>
+    <span class="section-label-sub">The hands behind the recipes.</span>
+    <div class="cast-grid" id="home-cast"></div>
+  </div>
+</div>
+
+<!-- CAST PAGE -->
+<div class="page" id="page-cast">
+  <div class="page-header">
+    <h1>The cast</h1>
+    <p>Every named contributor in the book — family, neighbors, and the county extension network.</p>
+  </div>
+  <div class="section">
+    <div class="cast-grid" id="cast-grid-full"></div>
+  </div>
+</div>
+
+<!-- CAST DETAIL -->
+<div class="page" id="page-cast-detail">
+  <div class="cast-detail">
+    <div class="detail-back" onclick="navigate('cast')">← Back to cast</div>
+    <div class="cast-detail-header">
+      <div class="cast-detail-avatar" id="cd-avatar"></div>
+      <div>
+        <div class="cast-detail-name" id="cd-name"></div>
+        <div class="cast-detail-desc" id="cd-desc"></div>
+      </div>
+    </div>
+    <div class="section-label">Recipes</div>
+    <div class="recipe-grid" id="cd-recipes"></div>
+  </div>
+</div>
+
+<!-- RECIPES -->
+<div class="page" id="page-recipes">
+  <div class="page-header">
+    <h1>Recipes</h1>
+    <p>All recipes from the book, filterable by category or source.</p>
+  </div>
+  <div class="filter-bar" id="filter-bar">
+    <span class="filter-btn active" data-cat="all" onclick="setFilter('all',this)">All</span>
+    <span class="filter-btn" data-cat="cookies" onclick="setFilter('cookies',this)">Cookies &amp; Bars</span>
+    <span class="filter-btn" data-cat="cakes" onclick="setFilter('cakes',this)">Cakes</span>
+    <span class="filter-btn" data-cat="pies" onclick="setFilter('pies',this)">Pies &amp; Desserts</span>
+    <span class="filter-btn" data-cat="pickles" onclick="setFilter('pickles',this)">Pickles &amp; Preserves</span>
+    <span class="filter-btn" data-cat="savory" onclick="setFilter('savory',this)">Savory</span>
+    <span class="filter-btn" data-cat="salads" onclick="setFilter('salads',this)">Salads</span>
+    <span class="filter-btn" data-cat="frostings" onclick="setFilter('frostings',this)">Frostings</span>
+  </div>
+  <div class="section">
+    <div class="recipe-grid" id="recipes-grid"></div>
+  </div>
+</div>
+
+<!-- RECIPE DETAIL -->
+<div class="page" id="page-recipe">
+  <div class="detail-wrap" id="recipe-detail-content"></div>
+</div>
+
+<!-- ABOUT -->
+<div class="page" id="page-about">
+  <div class="page-header">
+    <h1>About the book</h1>
+    <p>What we know about the hands that filled these pages.</p>
+  </div>
+  <div class="about-wrap">
+
+    <div class="about-section">
+      <div class="about-heading">The object</div>
+      <p class="about-lead">A commercially sold blank book — <em>The Scribble-in Book</em> (Trade Mark) — bought to hold a life's worth of recipes.</p>
+      <p class="about-body">The pink leather cover gives nothing away. Inside, two distinct handwriting styles fill the pages alongside newspaper and magazine clippings taped and pasted in over decades. The handwritten recipes often go by first name only — Ma's this, Grace's that — the shorthand of people who knew each other well. The clippings come from Wisconsin farm papers, branded recipe cards from Pet Milk and Betty Crocker, and the occasional county extension column.</p>
+      <p class="about-body">One note on page 20, written in a careful hand: <em>"wrote in here in Jan. 1956."</em> The clippings, though, go back much further — to at least 1939, and probably the 1930s.</p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-heading">Where it came from</div>
+      <p class="about-lead">Wisconsin. Specifically, the network of farm wives who wrote to their county papers.</p>
+      <p class="about-body">Nearly every clipping that attributes its source names a Wisconsin county — Waupaca, Polk, Sauk, Marathon, Barron, Dodge, Columbia, Monroe. The recipe contest pasted in on page 20 is from D.R.M. Corporation in Manitowoc, Wisconsin. The book's social world is unmistakably rural and Midwestern.</p>
+      <div class="about-counties">
+        <div class="about-county">Waupaca County — Mrs. A. P. Theisen</div>
+        <div class="about-county">Polk County — Mrs. Justin Hermstad</div>
+        <div class="about-county">Sauk County — Mrs. Harry Kindschi</div>
+        <div class="about-county">Marathon County — Mrs. Robert Martin, Jr.</div>
+        <div class="about-county">Barron County — "Barron County Wife"</div>
+        <div class="about-county">Dodge County — Whitewash subscriber</div>
+        <div class="about-county">Monroe County — Mrs. Hoebernick</div>
+        <div class="about-county">West Bend, Wis. — Mrs. I. M. F.</div>
+        <div class="about-county">Houston County, MN — Sour Cream Cake</div>
+      </div>
+      <p class="about-body">The University of Minnesota spice cake and a single Poweshiek County, Iowa entry suggest either a border-county paper with a wider readership, or the occasional out-of-state friend.</p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-heading">The owner</div>
+      <p class="about-lead">Her name is never written plainly. But she left more clues than she may have intended.</p>
+      <p class="about-body">The book ends with one final recipe — Cherry-Dill Pickles — written in careful block capitals and signed <em>Mrs. C. Knuth.</em> It reads like a bookplate. Whether that's the owner adding a closing note, or a friend contributing a last recipe, we don't know.</p>
+      <p class="about-body">Two first names recur without last names, which in this book's grammar means family or very close friends: <em>Alma</em> (Fruit Salad Dressing on pg. 74, Relish on pg. 77) and <em>Hedvig</em> (two versions of a tomato catsup on pages 85–86). Hedvig is a Scandinavian name — Norwegian or Swedish — common in the immigrant communities of northern Wisconsin. It appears on the book's most personal and labored recipe: two full pages of catsup with careful technique notes.</p>
+      <p class="about-body">The book preserves a generation of "Ma's" recipes — Ma's Cheese Cake, Ma's Devil Food, Ma's Tomato Catsup, Ma's Dutch Apple Cake, Ma's Washington Pie Cake, Ma's Ice Box Cookies, Ma's John Mayonnaise. Ma cooked from scratch, put up her own catsup, and baked the family's birthday cakes. She was the kitchen the owner learned from.</p>
+      <div class="about-blockquote">"wrote in here in Jan. 1956"</div>
+      <p class="about-body">A pumpkin pie on page 63 is attributed to the Rochester School Baking School, 1916. If the owner attended — a reasonable guess for a recipe written in her own hand — she was likely born between 1895 and 1910, which would make her 45 to 60 years old when she started this book.</p>
+      <p class="about-body">Pages 104–105 hold a note in red ink on a "Today Memos" pad, signed <em>From Stanley</em> — instructions for muriatic acid on a cellar floor and how thin to cut the first coat of basement paint. Stanley is likely a husband or son. His is the only clearly male voice in the book.</p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-heading">Her world</div>
+      <p class="about-lead">The Busy Bees. Bowling banquets for sixty. A kitchen that never really stopped.</p>
+      <p class="about-body">The owner belonged to a women's group called the Busy Bees. She cooked for them at scale — the Turkey Dressing recipe is sized for 60 people at a Bowling Banquet, and the Mac Arthur Hash on page 94 fed 35 at a Busy Bees gathering in May 1952. There's a separate "Busy Bee Book" referenced by name, suggesting the club had its own cookbook.</p>
+      <p class="about-body">Beyond the club, the book is full of first names — the shorthand of a social world she didn't need to explain to herself:</p>
+      <div class="about-names">
+        <span class="about-name-chip">Ma</span>
+        <span class="about-name-chip">Grandma</span>
+        <span class="about-name-chip">Lena Radern</span>
+        <span class="about-name-chip">Grace Weber</span>
+        <span class="about-name-chip">Agnes</span>
+        <span class="about-name-chip">Gretchen</span>
+        <span class="about-name-chip">Iva</span>
+        <span class="about-name-chip">Mildred</span>
+        <span class="about-name-chip">Sena</span>
+        <span class="about-name-chip">Mollie</span>
+        <span class="about-name-chip">Sadie Boettcher</span>
+        <span class="about-name-chip">Floyd</span>
+        <span class="about-name-chip">Doris Snett</span>
+        <span class="about-name-chip">Eugene</span>
+        <span class="about-name-chip">Catherine</span>
+        <span class="about-name-chip">Stanley</span>
+      </div>
+      <p class="about-body">Party games appear in red ink on pages 88–90 — a car-brand riddle quiz, an animal rhyme puzzle, a nursery rhyme matching game. The book held whatever she needed it to hold.</p>
+    </div>
+
+    <div class="about-section">
+      <div class="about-heading">Timeline</div>
+      <table class="about-timeline">
+        <tr><td>1916</td><td>Rochester School Baking School recipe noted — possibly attended by the owner</td></tr>
+        <tr><td>1930s–40s</td><td>Most newspaper clippings appear to date from this period, based on typography and wartime content</td></tr>
+        <tr><td>1939</td><td>Tomato Catsup recipe dated explicitly (pg. 86)</td></tr>
+        <tr><td>WWII</td><td>Rationing clippings included: blue-point canned goods guide, farm-women preserving tips</td></tr>
+        <tr><td>May 1952</td><td>Mac Arthur Hash made for the Busy Bees (pg. 94)</td></tr>
+        <tr><td>Jan. 1956</td><td>Owner notes she began writing recipes into this book</td></tr>
+        <tr><td>1956+</td><td>Book continues in use; final entry (Mrs. C. Knuth's Cherry-Dill Pickles) appears to come later</td></tr>
+      </table>
+    </div>
+
+    <div class="about-section">
+      <div class="about-heading">What we think we know</div>
+      <p class="about-body">The book most likely belonged to a Wisconsin woman of Scandinavian descent, born somewhere between 1895 and 1910, living in a rural or small-town setting in central or northern Wisconsin. She cooked at a scale that fed dozens, spent decades cutting recipes from farm papers, and collected them here in January 1956. Her mother's recipes — baked into the book's earliest, most repeated entries — are its emotional core. The Busy Bees are its social one. And somewhere between <em>Ma's Cheese Cake</em> and <em>Cherry-Dill Pickles — END,</em> a whole kitchen life is legible.</p>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>The Scribble-in Book</span> &nbsp;·&nbsp; Wisconsin &nbsp;·&nbsp; Jan. 1956
+</footer>
+
+<!-- ── PAGE SCAN LIGHTBOX ────────────────────────────────── -->
+<div id="scan-lb" onclick="closeScan()">
+  <span id="scan-lb-close" onclick="closeScan()">✕</span>
+  <img id="scan-img" src="" alt="Page scan" onclick="event.stopPropagation()">
+</div>
+
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const CAST = [
+  { slug:'owner', name:'Mrs. C. Knuth', initials:'CK', color:'#3a2a1e',
+    desc:'The book\'s final voice. Her name — in careful block capitals — closes the very last page: Cherry-Dill Pickles, then "END." Whether she\'s the owner or a late contributor, the book doesn\'t say.' },
+  { slug:'ma', name:'Ma', initials:'Ma', color:'#8b5e3c',
+    desc:'The owner\'s mother, and the book\'s most-preserved voice. Her name appears on cookies, cakes, pies, catsup, and a mayonnaise — recipes carried forward from an older kitchen into a new book. We never learn her given name.' },
+  { slug:'grandma', name:'Grandma', initials:'Gma', color:'#6b4c30',
+    desc:'Coconut cookies, oatmeal cookies — Grandma\'s recipes lean toward the hearty and the classic. Two of the book\'s most-reached-for cookie recipes.' },
+  { slug:'agnes', name:'Agnes', initials:'Ag', color:'#4a6741',
+    desc:'Agnes contributes two recipes, both cookies: chocolate niblets with oatmeal, and fruit cookies. A practical, no-fuss baker.' },
+  { slug:'lena', name:'Lena Radern', initials:'LR', color:'#3a5a6e',
+    desc:'Lena brings three recipes — two versions of ice box cookies and her butter machine cookies. The ice box style, chilled overnight and sliced thin, was her signature approach.' },
+  { slug:'iva', name:'Iva', initials:'Iv', color:'#7a4a2a',
+    desc:'One recipe: butter machine cookies. The machine was a cookie press, popular in mid-century Wisconsin kitchens for making uniform pressed butter cookies.' },
+  { slug:'mollie', name:'Mollie', initials:'Mo', color:'#5a3e3a',
+    desc:'Mollie\'s doughnuts. The recipe references a second book — the Busy Bee Book — suggesting a slightly different version exists elsewhere.' },
+  { slug:'grace', name:'Grace Weber', initials:'GW', color:'#4a4a6e',
+    desc:'Grace contributes four recipes: Food for the Gods (a walnut and date dessert), a date cake, a no-bake lemon torte in a coffee tin, and a cocoa syrup. Her recipes are ambitious and particular.' },
+  { slug:'gretchen', name:'Gretchen', initials:'Gr', color:'#6e4a30',
+    desc:'Gretchen\'s oatmeal cookies are noted to spread — the recipe warns not to drop them too close together. A practical detail that shows the recipe was tested.' },
+  { slug:'county', name:'County contributors', initials:'Wi', color:'#3e5e3e',
+    desc:'A network of Wisconsin farm wives contributing through county extension programs: Waupaca, Polk, Sauk, Marathon, Dodge, Barron, Monroe, and Columbia counties all appear.' },
+];
+
+const RECIPES = [
+  // COOKIES
+  { slug:'ivas-butter-machine-cookies', title:"Iva's Butter Machine Cookies", page:4, source:'handwritten', contributor:'iva', category:'cookies',
+    ingredients:['1 c. butter','1 egg','Salt','¾ C. Sugar','2½ C. flour','Vanilla'], method:'', note:'' },
+  { slug:'ice-box-cookies-lena', title:'Ice Box Cookies', page:5, source:'handwritten', contributor:'lena', category:'cookies',
+    ingredients:['⅔ C. butter','1 C. brown sugar','1 C. white sugar','3 eggs well beaten','1 cup dates & Almonds, chopped','Pinch salt','1 T. Cinnamon','2 T. level Soda in 1 T. vinegar','3½ C. flour'],
+    method:'Let stand over night & slice.', note:'Lena Radern' },
+  { slug:'lena-machine-butter-cookies', title:'Lena Radern Machine Butter Cookies', page:5, source:'handwritten', contributor:'lena', category:'cookies',
+    ingredients:['1½ C. sugar','½ lb. butter','2 eggs','½ c. Cornstarch','2¾ C. flour','2 t. vanilla'], method:'', note:'Lena Radern' },
+  { slug:'grandma-cocoanut-cookies', title:'Grandma Cocoanut Cookies', page:5, source:'handwritten', contributor:'grandma', category:'cookies',
+    ingredients:['2 C. brown Sugar','¾ C. shortening','2 beaten eggs','1 T. vanilla','2 C. Cocoanut','1 T. Soda','½ T. Salt','3 C. flour','1 T. Cream of Tartar'],
+    method:'Roll & slice after several hours cooling.', note:'' },
+  { slug:'pumpkin-drop-cookies', title:'Drop Pumpkin Drop Cookies', page:6, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['½ C. lard','1 C. Sugar','1 C. pumpkin','2½ C. flour','1 T. vanilla flavoring','1 T. lemon flavoring','4 T. B. Powder','1 T. Cinnamon','¼ T. ginger','¼ T. nutmeg','Salt','½ C. nuts & raisins (maybe added)'],
+    method:'', note:'' },
+  { slug:'ice-box-oatmeal-cookies', title:'Ice Box Oatmeal Cookies', page:6, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['½ C. butter','½ C. lard','1 C. White Sugar','1 C. Brown Sugar','2 eggs','1½ c. flour','1 T. Soda','¾ T. Salt','1 T. Vanilla','3 C. Quick Oatmeal','½ C. Chopped nuts'],
+    method:'Mix well, chill over nite in a roll. Slice thin & bake 350° 10 minutes.', note:'Rather hard to slice, but good.' },
+  { slug:'easter-cookies', title:'Easter Cookies', page:8, source:'clipping', contributor:'county', category:'cookies',
+    intro:'A simple rolled cookie, chilled overnight and cut thin.',
+    ingredients:['½ cup butter or substitute','½ cup sugar','1 egg yolk unbeaten','3 tablespoons milk','1½ cups flour','½ teaspoon baking powder','½ teaspoon salt','½ teaspoon flavoring'],
+    method:'After creaming the butter, work in the sugar, add the egg yolk and beat until thoroughly blended. Then alternate additions of the milk and the sifted dry ingredients. Chill over night, roll thin and bake in a hot oven until just brown.',
+    attr:'Alice Hesse' },
+  { slug:'christmas-refrigerator-cookies', title:'Christmas Refrigerator Cookies', page:8, source:'clipping', contributor:'county', category:'cookies',
+    intro:'In Christmas refrigerator cookies are combined five flavors. Result — a flavor so royally good that it was a king\'s favorite.',
+    ingredients:['1 cup shortening','1 cup granulated sugar','1 cup brown sugar','Grated rind of ½ orange and ½ lemon','3 eggs well beaten','¼ cup nut meats ground fine','3 cups sifted flour','1 tsp. soda','1 tsp. cinnamon','½ tsp. cloves','½ tsp. salt'],
+    method:'Soften shortening over hot water. Add sugars and fruit rinds. Cream well. Add eggs and nuts, sift flour with soda, cinnamon, cloves and salt and add to creamed mixture. Shape into rolls and chill over night. Slice thin. Bake on greased baking sheets in hot oven (425°F) 5 to 8 minutes. Makes 5 dozen.',
+    attr:'Mrs. A. P. Theisen, Waupaca County' },
+  { slug:'ginger-ice-box-cookies', title:'Chilled Ginger Ice Box Cookies', page:9, source:'clipping', contributor:'county', category:'cookies',
+    ingredients:['1 cup shortening (butter and lard)','2 cups sugar','½ cup molasses','3 eggs','1 tsp. soda (rounded)','2 tsps. ginger','1 tsp. salt','1 tsp. cloves','4½ cups flour'],
+    method:'Mold into loaf and let stand over night. Slice thin and bake.',
+    attr:'Mrs. Justin Hermstad, Polk County' },
+  { slug:'mas-ice-box-cookies', title:"Ma's Ice Box Cookies", page:9, source:'handwritten', contributor:'ma', category:'cookies',
+    ingredients:['3 C. brown sugar','⅔ C. butter','3 eggs','Vanilla','1½ C. Nut meats','1 C. dates','4 C. flour','1 T. Soda','Salt'],
+    method:'Mold in roller or loaves, let stand over nite & bake.', note:'' },
+  { slug:'chocolate-niblets', title:'Chocolate Niblets', page:10, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1 c. butter','¾ C. brown Sugar','¾ C. white Sugar','2 eggs','1 T. Soda in 1 T. H₂O','2¾ c. flour','1 T. Salt','1 C. nutso coconut','1 C. Niblets'],
+    method:'Mix nite before & chill & cut next day & bake.', note:'' },
+  { slug:'agnes-chocolate-niblets-oatmeal', title:'Agnes Chocolate Niblets with Oatmeal', page:11, source:'handwritten', contributor:'agnes', category:'cookies',
+    ingredients:['1 C. brown sugar','½ C. white sugar','¾ C. shortening','2 eggs','½ C. milk','3 C. oatmeal','1¼ C. flour','1 T. Soda','Salt','Vanilla','1 Pkg. Chocolate chips'],
+    method:'', note:'Agnes' },
+  { slug:'banana-oatmeal-cookies', title:'Banana Oatmeal Cookies', page:11, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1⅓ C. sifted flour','½ tsp. Soda','1 tsp. Salt','¼ tsp. nutmeg','¾ tsp. Cinnamon','1 C. sugar','¾ C. Soft butter','1 egg well beaten','1 C. mashed bananas','1¾ C. uncooked quick rolled oats','½ C. Chopped walnuts'],
+    method:'Mix together all dry ingredients then add butter, egg, bananas, oats, & nuts. Drop 1½ in. apart — oven 400°F — for 15 minutes.', note:'' },
+  { slug:'agnes-fruit-cookies', title:'Agnes Fruit Cookies', page:12, source:'handwritten', contributor:'agnes', category:'cookies',
+    ingredients:['2 C. brown sugar','1 C. shortening','3 eggs','3 C. flour','1 T. Cinnamon','1 T. raisins'],
+    method:'Drop from a spoon — roll quite well, press.', note:'Agnes' },
+  { slug:'aunt-margyues-date-cookies', title:"Aunt Margyues Date Cookies", page:12, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1 C. sugar','1 C. butterscotch','2 eggs well beaten','¾ lb dates','1 T. Soda','½ c. hot water','2 tbsp. flour'],
+    method:'Mix 3 days in advance.', note:'' },
+  { slug:'gretchen-oatmeal-cookies', title:'Gretchen Oatmeal Cookies', page:13, source:'handwritten', contributor:'gretchen', category:'cookies',
+    ingredients:['1 C. White Sugar','1 C. Brown Sugar','1 C. shortening','2 eggs','2 C. bread flour','1½ C. oat meal','½ C. Cocoanut','½ C. nut meats','1 T. B. Powder','1 Scant T. Soda'],
+    method:'Bake 12 to 15 minutes 400 degrees.', note:'These cookies spread — do not drop too close together.' },
+  { slug:'sour-cream-drop-cookies', title:'Sour Cream Drop Cookies', page:13, source:'clipping', contributor:'', category:'cookies',
+    ingredients:['¼ c. butter','2 c. sugar','1 c. sour cream','1 tbsp. grated rind of orange or lemon','3½ c. sifted flour','1 tsp. soda','1 tsp. baking powder','½ tsp. salt'],
+    method:'Cream butter and ½ c. sugar, add sour cream beaten with rest of sugar. Mix well. Add sifted dry ingredients, including grated rind. Drop on greased cookie sheet. Top with a raisin and sprinkling of sugar if desired. Bake in a moderate oven.',
+    attr:'' },
+  { slug:'peanut-drop-cookies', title:'Peanut Drop Cookies', page:14, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['2 C. brown sugar','1 C. lard','½ t. salt','2 eggs','1 T. vanilla','2 c. flour','½ T. Soda','1 T. Baking powder','1 C. cornflakes','2 C. rolled oats','1½ C. peanuts, salted'],
+    method:'400 degrees — 12–15 minutes.', note:'' },
+  { slug:'peanut-butter-cookies', title:'Peanut Butter Cookies', page:14, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1 C. brown sugar','1 C. white sugar','1 C. shortening','2 eggs','1 C. Peanut butter','2 C. flour','1 T. Soda','1 T. Salt'],
+    method:'Mix well, roll into small size of a walnut, put on tin and press flat with fork.', note:'' },
+  { slug:'hooters-surprise-cookies', title:'Hooters Surprise Cookies', page:15, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['2 C. brown Sugar','1 C. melted butter','2 egg yolks','1 T. almond or Vanilla','2 egg whites beaten (add last)','4 C. rolled oats','1 C. Cocoanut','1 T. Soda in hot H₂O','1 T. baking powder','1½ to 2 c. flour'],
+    method:'Drop from spoon & bake in slow oven.', note:'' },
+  { slug:'ginger-snaps', title:'Ginger Snaps', page:15, source:'clipping', contributor:'county', category:'cookies',
+    ingredients:['2 cups sugar','1 cup molasses','1 cup lard','2 tsp. soda (rounded)','3 tsp. ginger','1 tsp. cinnamon','1 tsp. vanilla','2 tsp. cloves','½ tsp. ginger','9 cups flour'],
+    method:'Take small balls of the dough, roll in hand and flatten out slightly. If the cookies do not crack on top they haven\'t enough flour. They have the appearance of boughten ginger snaps.',
+    attr:'Mrs. Harry Kindschi, Sauk County' },
+  { slug:'coconut-macaroons', title:'Coconut Macaroons', page:16, source:'clipping', contributor:'county', category:'cookies',
+    ingredients:['4 eggs, well beaten','2 cups sugar','½ cups flour','2 tsps. baking powder','5 lb. coconut','Flavoring'],
+    method:'Beat the eggs, add the remaining ingredients in order and drop by spoonfuls on greased tin. Bake.',
+    attr:'Mrs. Robert Martin, Jr., Marathon County' },
+  { slug:'brownies', title:'Brownies', page:16, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1 C. Cake flour','1 T. baking Powder','Salt','2 eggs','1 C. Walnuts','Vanilla','½ C. butter','2 sq. Baking Chocolate','1 C. sugar'],
+    method:'350 degrees — 35 minutes. Very quick.', note:'' },
+  { slug:'fudge-squares', title:'Fudge Squares', page:17, source:'clipping', contributor:'', category:'cookies',
+    ingredients:['2 eggs beaten light','1 cup sugar','2 squares melted chocolate','1 tablespoon butter','1 teaspoon baking powder','1 cup flour','1 teaspoon vanilla','½ cup walnuts, chopped'],
+    method:'Beat eggs with sugar, add butter to chocolate, a little salt; combine mixtures, beating thoroughly, then the rest of the ingredients. Bake in a shallow 8-inch buttered pan in moderate oven (350°F) for 35 minutes. Cut into squares before removing from pan.',
+    attr:'' },
+  { slug:'caramel-cookies', title:'Caramel Cookies', page:17, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['2 C. brown sugar','1 C. shortening','3 eggs beaten','4 C. flour or less','1 T. Soda in 1 T. hot water','½ T. Salt','1 T. Vanilla'],
+    method:'Make into small balls — flatten with fork and bake carefully in 350° oven — oil tins in melted butter.', note:'' },
+  { slug:'pan-date-cookies', title:'Pan Date Cookies', page:18, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1½ c. flour','1 T. B. Powder','Salt','¾ C. butter','1¾ C. oatmeal'],
+    method:'⅔ on bottom — filling — ½ on top — 375°.',
+    note:'Filling: 1 c. Chopped pitted dates, 1 c. water, ½ C. Sugar — boil until thick.' },
+  { slug:'mothers-buttermilk-cookies', title:"Mother's Buttermilk Cookies", page:19, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1 c. sugar','½ c. butter, scant','½ c. buttermilk','Flour to roll','1 T. Soda','Salt','Nutmeg'],
+    method:'', note:'' },
+  { slug:'grandmas-oatmeal-cookies', title:"Grandma's Oatmeal Cookies", page:19, source:'handwritten', contributor:'grandma', category:'cookies',
+    ingredients:['6 C. oat meal','4 C. flour (scant)','1 c. lard','4 c. brown sugar','2 T. vanilla','2 T. Cinnamon','2 T. Cloves','1 T. Salt','2 T. Soda in 1 c. hot water'],
+    method:'Roll & bake.', note:'' },
+  { slug:'mollies-doughnuts', title:"Mollie's Doughnuts", page:20, source:'handwritten', contributor:'mollie', category:'cookies',
+    ingredients:['1¾ C. Sugar','4½ T. melted fat (butter is better)','½ T. Salt','3⅔ c. flour + 1 heaping T. Baking Powder','3 eggs beaten','1 c. Buttermilk or sour milk','1 T. level Soda in milk','1 T. Nutmeg'],
+    method:'', note:'In Busy Bee Book this is 2 T. B.B. ½ tsp nutmeg.' },
+  { slug:'condensed-milk-bars', title:'Condensed Milk Bars', page:106, source:'handwritten', contributor:'', category:'cookies',
+    ingredients:['1 can (15 oz.) sweetened condensed milk','2 cup graham cracker crumbs','1 pkg. (6 oz.) semi-sweet Chocolate Chips'],
+    method:'Preheat oven 350°. Grease 7x11 pan. Mix all ingredients (do not melt choc) and spread in pan. Bake 20 minutes. Cool 18 min, then cut in squares. Remove from pan when completely cool.',
+    note:'' },
+  { slug:'waldorf-squares', title:'Waldorf Squares', page:43, source:'clipping', contributor:'county', category:'cookies',
+    ingredients:['½ cup butter','1 cup flour','4 T. powdered sugar','2 beaten eggs','1½ cups brown sugar (fine)','½ cup coconut','1 tsp. baking powder','1 cup nut meats','¾ t. salt','1 t. vanilla'],
+    method:'Mix butter, flour, and powdered sugar like pie crust and bake 12–15 minutes at 300°. Mix eggs, sugar, coconut, baking powder, nuts, salt and vanilla. Spread over baked crust, bake 20 more minutes at 300°. Cut into 1 inch squares while warm.',
+    attr:'Mrs. Joe Jackovich' },
+
+  // CAKES
+  { slug:'hurry-up-devils-food', title:'"Hurry Up" Devil\'s Food Cake', page:21, source:'handwritten', contributor:'', category:'cakes',
+    intro:'Our old standby.',
+    ingredients:['1 c. Sugar','1 egg','Vanilla','4 T. melted butter','1 c. sour milk','1½ C. flour','½ T. baking Powder','1 T. Soda','5 T. Cocoa','Cinnamon'],
+    method:'', note:'' },
+  { slug:'mrs-morengen-frosted-ginger-bread', title:'Mrs. Morengen Frosted Ginger Bread', page:21, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['½ C. Sugar','½ C. lard','2 eggs','1 C. Molasses','½ T. cloves','½ T. Cinnamon','1 T. ginger','Salt','Raisins','2 T. Soda','1 C. hot H₂O','2½ C. flour'],
+    method:'', note:'Mrs. Morengen' },
+  { slug:'mas-cheese-cake', title:"Ma's Cheese Cake", page:22, source:'handwritten', contributor:'ma', category:'cakes',
+    ingredients:['1 pt. Cheese','½ C. Cream or milk','3 eggs (whites separate)','Lemon or vanilla','1 c. sugar','2 T. butter','1 T. Cornstarch','Salt'],
+    method:'Line pan with dough of: 1 c. flour, ½ Sugar, ½ T. B. Powder, 2 T. butter, Salt, 1 egg.', note:'' },
+  { slug:'mas-dutch-apple-cake', title:"Ma's Dutch Apple Cake", page:22, source:'handwritten', contributor:'ma', category:'cakes',
+    ingredients:['½ C. sugar','1 T. butter','1 egg, Salt','¾ C. milk','2 t. B. Powder (or ½ c. soda)','1½ C. flour'],
+    method:'Apples, cinnamon and sugar on top.', note:'' },
+  { slug:'tomato-soup-cake', title:'Tomato Soup Cake', page:23, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['1 c. sugar','½ C. melted butter','1 Can Tomato Soup','1 T. cloves','1 T. nutmeg','2 C. flour','2 T. baking powder','1 Scant T. Soda in Soup','1 C. Chopped dates','1 C. nuts','1 T. cinnamon','¼ T. Salt'],
+    method:'Bake 45 to 50 min in a moderate (350°) oven in a square pan 8x8.',
+    note:'Frost with: 1 pkg. Philadelphia cream Cheese, 1½ C. powdered sugar, vanilla.' },
+  { slug:'a-mans-cake', title:"A Man's Cake", page:23, source:'clipping', contributor:'county', category:'cakes',
+    ingredients:['½ cup shortening','1 cup sugar','2 eggs','2½ cups flour','2 tsp. baking powder','1 cup cold strong coffee','½ cup nut meats','1 tsp. vanilla'],
+    method:'Blend sugar, shortening and eggs. Add alternately the sifted dry ingredients and coffee. Bake in oven 350 degrees 40 minutes.',
+    attr:'Mrs. E. A. O\'Keefe, Columbia County' },
+  { slug:'yellow-and-white-cake', title:'Yellow and White Cake', page:24, source:'clipping', contributor:'county', category:'cakes',
+    intro:'A lovely cake for Easter menu.',
+    ingredients:['White layer: 4 egg whites, ½ t. cream of tartar, ½ cup sugar, ½ cup cake flour, ⅛ t. salt, ½ t. flavoring','Yellow layer: ⅓ cup butter, ¾ cup sugar, 4 egg yolks, ½ t. vanilla, ½ cup milk, 1½ cups cake flour, 2 T. baking powder, ⅛ t. salt'],
+    method:'Bake white layer at 325° for 25–30 min. Bake yellow layer at 365–375° for 20 min. Fill with cream filling of sugar, cornstarch, milk, egg yolks, butter, and vanilla. Top with boiled frosting.',
+    attr:'Mary Fetherlea' },
+  { slug:'sena-spice-cake', title:'Sena Spice Cake', page:26, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['½ C. butter','2 C. sifted Brown sugar','2 eggs well beaten','1 C. sour milk','2½ C. flour','½ T. Soda, 1 T. Baking Powder','¼ T. allspice, mace & nutmeg','½ T. cloves','2 T. cinnamon'],
+    method:'', note:'Sena' },
+  { slug:'sour-milk-gingerbread', title:'Sour Milk Gingerbread', page:26, source:'clipping', contributor:'county', category:'cakes',
+    ingredients:['2¾ c. flour','½ c. sugar','½ tsp. baking powder','1 tsp. soda','¼ tsp. salt','1 tsp. ginger','½ tsp. cloves','½ tsp. cinnamon','1 egg','1 c. sour milk','1 c. molasses','½ c. fat'],
+    method:'Sift dry ingredients. Beat egg thoroughly, add milk, molasses and melted fat. Combine liquid and dry ingredients thoroughly. Pour into well-greased shallow pan. Bake 60 minutes in moderate oven 325°F.',
+    attr:'University of Minnesota' },
+  { slug:'chop-suey-cake', title:'Chop Suey Cake', page:27, source:'clipping', contributor:'', category:'cakes',
+    intro:'A fruit-laden cake with dates, figs, and raisins simmered together before baking.',
+    ingredients:['1 cup dates','1 cup raisins','1 cup figs','1½ cups boiling water','1 teaspoon soda','1 cup brown sugar','½ cup shortening','2 eggs well beaten','1 cup flour','2 teaspoons baking powder','Pinch salt'],
+    method:'Cook dates, raisins, figs in boiling water with soda for 4 minutes. Cool. Cream sugar and shortening, add beaten eggs, then the cooled fruit mixture, then flour sifted with baking powder and salt. Bake in square pan in moderate oven. Cover with brown sugar frosting.',
+    attr:'A Reader' },
+  { slug:'apple-sauce-cake', title:'Apple Sauce Cake', page:28, source:'handwritten', contributor:'', category:'cakes',
+    intro:'Keeps like Fruitcake.',
+    ingredients:['1 c. sugar','½ c. shortening','1 egg','2 C. flour','1 T. Soda','1 T. nutmeg','½ T. cinnamon','¼ T. Salt','½ T. cloves','1 C. fruits, raisins, or cooked prunes or dates','1 C. broken nut meats','1 c. thick unsweetened apple sauce'],
+    method:'Bake 50 to 60 min — 360°', note:'' },
+  { slug:'mas-devil-food', title:"Ma's Devil Food", page:30, source:'handwritten', contributor:'ma', category:'cakes',
+    intro:'Called "Bothy" — the family name for it.',
+    ingredients:['Cake: 1 c. brown sugar, ½ c. butter, ½ c. sweet milk, 2 eggs, 1 T. Soda, 1 c. flour','Chocolate mixture (heat, cool & add): 1 c. chocolate, ½ C. sweet milk, 1 c. sugar, Vanilla'],
+    method:'', note:'' },
+  { slug:'500-cake', title:'500 Cake', page:31, source:'clipping', contributor:'county', category:'cakes',
+    intro:'A moist, delicious cake — tested by the Homemaking Editor.',
+    ingredients:['½ cup butter','1½ cups sugar','2 eggs beaten','¾ cup sour milk','1 cup mashed bananas','½ cup chopped dates','½ cup chopped nuts','2 cups flour','1 teaspoon soda'],
+    method:'Cream shortening and sugar; add eggs. Beat all together then add sour milk, mashed bananas, chopped dates and nuts. Sift flour together with soda. Bake in layers.',
+    attr:'Mrs. George Hoebernick, Monroe Co.' },
+  { slug:'holiday-cherry-cake', title:'Holiday Cherry Cake', page:32, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['1½ C. Sugar','½ C. butter','2 eggs','1 C. sour milk','1 C. well drained Cherries & nut meats','2 C. flour','1 T. soda','1 T. Cinnamon','1 T. cloves'],
+    method:'', note:'' },
+  { slug:'grace-food-for-gods', title:'"Food for the Gods"', page:33, source:'handwritten', contributor:'grace', category:'cakes',
+    intro:'6 eggs separated, English walnuts and dates. Serve with whipped cream.',
+    ingredients:['6 eggs, beaten separately','English Walnuts, chopped (1st)','Chopped dates (1st)','2 C. cane sugar','9 T. rolled Cracker Crumbs','2 T. baking Powder'],
+    method:'Bake 40 minutes in a slow oven — serve with whipped cream.',
+    note:'Sour Cream Filling: ½ pt. sour cream, 1½ C. white Sugar, ¼ cup walnuts cut fine — boil. Grace Weber' },
+  { slug:'sour-cream-cake-basic', title:'Sour Cream Cake', page:34, source:'clipping', contributor:'county', category:'cakes',
+    intro:'A basic recipe with four noted variations: plain, spice, chocolate, and marble.',
+    ingredients:['1 cup sugar','3 eggs','½ teaspoon salt','1 cup sour cream','1 teaspoon soda','2 cups flour'],
+    method:'Mix in order given and bake in moderate oven for 30 to 45 minutes.',
+    attr:'Houston County, Minnesota Reader',
+    note:'Variations: spice (brown sugar + spices), chocolate (2 heaping T. cocoa), marble (divide, vanilla one half, cocoa the other).' },
+  { slug:'eugene-red-devils-cake', title:"Eugene Red Devil's Cake", page:35, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['½ C. Shortening (lard)','2 C. Sugar','4 eggs','6 T. Cocoa in ½ C. H₂O boiled','2 C. flour','⅔ sour milk','2 T. Soda','2 T. vanilla','Salt'],
+    method:'', note:'Eugene' },
+  { slug:'catherine-cake', title:'Catherine Cake', page:35, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['½ butter','1½ C. brown Sugar','2 eggs','1 c. sour milk','1 T. Soda, Salt','2 C. flour','1 C. nuts','Vanilla'],
+    method:'', note:'Catherine' },
+  { slug:'orange-blossom-cake', title:'Orange Blossom Cake', page:38, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['2¾ C. sifted cake flour','2¾ T. baking Powder','½ T. Soda, 1 T. Salt','1½ c. sugar, ½ C. Shortening','2 T. grated orange peel','1 C. liquid (½ C. orange juice + ½ C. water)','⅓ to ½ C. unbeaten eggs (2 medium)'],
+    method:'Combine sifted flour, shortening, orange peel, ⅔ C. liquid, beat vigorously 2 min, add remaining eggs, beat 2 min more. Bake 30 min.', note:'' },
+  { slug:'mas-washington-pie-cake', title:"Ma's Washington Pie Cake", page:39, source:'handwritten', contributor:'ma', category:'cakes',
+    ingredients:['4 egg yolks','½ c. sugar','½ C. butter or shortening','5 T. milk','1 T. B. Powder','1 C. flour sifted','1 T. Vanilla'],
+    method:'Top: 1 c. Sugar, 4 egg whites beaten as per frosting, 1 T. vanilla. Spread over top before baking. Moderate heat.', note:'' },
+  { slug:'bess-chocolate-chip-cake', title:'"Bess" Chocolate Chip Cake', page:41, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['1 C. dates','1 C. hot water','1 tsp. soda (let stand until cool)','1 C. Shortening','1 C. sugar','1 T. Vanilla','2 beaten eggs','1⅓ C. bread flour','2 heaping tsp. Cocoa','½ tsp. Salt'],
+    method:'Pour in cake pan and cover with mixture of ½ C. nuts and ½ C. Choc. chips. Bake 350° about 25 minutes.',
+    note:'' },
+  { slug:'fruit-cocktail-cake', title:'Fruit Cocktail Cake', page:46, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['1 egg beaten slightly with 1 cup sugar','1 No. 2 can fruit cocktail (juice and fruit)','1¾ C. flour','1 T. soda','½ t. Salt'],
+    method:'Mix and pour into tin. Sprinkle top with 1 cup brown Sugar and ½ C. walnuts. Bake in 350° oven 45 min.', note:'' },
+  { slug:'grace-weber-date-cake', title:"Grace Weber's Date Cake", page:47, source:'handwritten', contributor:'grace', category:'cakes',
+    ingredients:['1 cup brown Sugar','½ cup butter','1 egg','1 cup sour milk + scant 1 tsp. Soda','1½ cups flour','1 tsp. cinnamon','½ tsp. cloves','1 pkg. dates, cut up','¾ cups walnuts, Chopped'],
+    method:'Bake at 350° about 30 minutes. Good with powdered sugar frosting, whipped cream or ice cream. Nice & moist.',
+    note:'Grace Weber' },
+  { slug:'fruit-cake-floyd', title:'Fruit Cake', page:107, source:'handwritten', contributor:'', category:'cakes',
+    ingredients:['½ lb. Brazil nuts, shelled','½ lb. walnuts, halved','1 lb. pitted dates','1 bottle Maraschino Cherries + juice','1½ C. sugar','4 eggs','1¼ C. flour','1 tsp. Baking Powder','½ tsp. Soda','½ tsp. Salt'],
+    method:'Mix sugar, flour, B.P., salt, soda. Add nuts, dates & cherries. Beat eggs until light, add cherry juice. Add flour + fruit and mix well. Bake in loaf pan lined with waxed paper about 1½ hours at 325°.',
+    note:'Floyd — Doris Snett' },
+  { slug:'festive-fruit-cake-no-bake', title:'Festive Fruit Cake (No Baking)', page:66, source:'clipping', contributor:'', category:'cakes',
+    intro:'The famous favorite that takes no baking.',
+    ingredients:['6 dozen Graham Crackers, rolled fine','¾ cup PET Evaporated Milk','2 dozen Marshmallows, finely cut','⅓ cup Orange Juice','1½ cups seedless Raisins','¾ cup finely cut Dates','1 cup broken Walnuts','1½ cups ready-mixed Candied Fruit','½ tsp. Cinnamon','½ tsp. Nutmeg','¼ tsp. Cloves'],
+    method:'Soak marshmallows in milk and orange juice. Mix crumbs with spices, fruit, and nuts. Combine with marshmallow mixture. Press firmly into tube pan lined with waxed paper. Top with additional fruit and nuts. Chill 2 days before slicing. Makes 3½ lbs.',
+    attr:'PET Milk' },
+
+  // TORTES & DESSERTS
+  { slug:'gerten-pineapple-torte', title:'Gerten Pineapple Torte', page:36, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['30 graham Crackers (rolled fine)','½ C. melted butter','1 No. 2 can Crushed Pineapple','1 can water','¾ C. Sugar, salt','½ C. Cornstarch','4 egg yolks'],
+    method:'Mix butter and crumbs; line pan sides and bottom. Boil filling until thick. Beat whites, sweeten, fold into boiled mixture; pour over crumbs in pan. Pour remaining crumbs on top. Bake until brown.', note:'Gerten' },
+  { slug:'graham-cracker-torte', title:'Graham Cracker Torte', page:37, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['18 Graham Crackers (rolled fine)','½ C. melted butter','½ C. sugar','2 C. milk','1 C. sugar','⅓ C. flour','1 T. vanilla','3 egg yolks'],
+    method:'Mix crumbs, butter and ½ C. sugar; use ⅔ for lining, ⅓ for top. Cook milk, sugar, flour, yolks thick; add vanilla. Pour into pan. Beat whites stiff over filling. Sprinkle crumbs on top. Bake 20 min moderate oven. Serve with whipped cream.', note:'' },
+  { slug:'ma-babe-pineapple-torte', title:'Ma Babe Pineapple Refrigerator Torte', page:42, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['36 Graham Crackers, rolled','½ C. butter, melted','1 can Crushed pineapple, drained','2 lb. marshmallows melted in ¼ cup milk','1 pt. cream, whipped'],
+    method:'Bake crust 25 min at 350° & cool. Fold pineapple into whipped cream, stir in cooled marshmallows. Pour into crusts. Refrigerate 12 hours or overnight. Save few crumbs for top.', note:'' },
+  { slug:'grace-weber-torte', title:'Grace Weber Torte', page:44, source:'handwritten', contributor:'grace', category:'pies',
+    ingredients:['Graham Cracker Crust in coffee tin (bake 10 min)','1 can sweetened condensed milk (Eagle Brand)','½ cup lemon juice','2 egg yolks','2 egg whites, beaten'],
+    method:'Beat condensed milk, lemon juice, and yolks together real good. Fold in beaten egg whites. Put in coffee tin and refrigerate. Serve with whipped cream — small portions.', note:'Grace Weber' },
+  { slug:'sutton-torte', title:'Sutton Torte', page:45, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['½ lb. Vanilla wafers, crushed','½ C. butter','1½ Cup powdered sugar','3 whole eggs','1 Cup cream, Whipped','1 Cup mostly drained pineapple or other fruit','Cherries'],
+    method:'Spread crushed wafers in bottom of pan. Cream butter and powdered sugar; add eggs like custard; pour over crumbs. Top with whipped cream and fruit, then more crumbs. Cherries on each piece. Refrigerate.', note:'' },
+  { slug:'apple-crisp', title:'Apple Crisp Made with Oatmeal', page:48, source:'clipping', contributor:'', category:'pies',
+    intro:'With cheese apple garnish.',
+    ingredients:['8 cups thinly sliced tart apples','½ cup rolled oats, uncooked','¾ cup brown sugar, well packed','½ cup sifted flour','1 t. ground cinnamon','½ cup butter'],
+    method:'Arrange apple slices in greased oblong baking dish. Combine oats, sugar, flour and cinnamon; cut in butter. Sprinkle over apples. Bake in moderate oven (350°) about 45 minutes or until apples are tender and topping nicely browned. Serve warm with ice cream or whipped cream.',
+    attr:'' },
+  { slug:'frozen-lemon-cream', title:'Frozen Lemon Cream', page:4, source:'clipping', contributor:'', category:'pies',
+    intro:'Delicious and inexpensive — made without cooking.',
+    ingredients:['2 eggs','½ cup sugar','½ cup light corn syrup','2 cups top milk or 1 cup milk + 1 cup coffee cream','¼ cup lemon juice','1 teaspoon grated lemon peel'],
+    method:'Beat eggs until lemon colored. Add sugar gradually until thick custard-like. Combine with syrup, milk, lemon juice, and peel. Freeze. When frozen, whip until light and creamy. Return to freezer. One stirring only. Serves 6–8.',
+    attr:'' },
+  { slug:'american-ice-cream', title:'American Ice Cream', page:3, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['1 pt. milk, scalded','3 tablespoons flour','2 T. Cold H₂O','½ T. Salt','2 eggs','¾ C. sugar','1 T. vanilla','1 C. Cream'],
+    method:'Mix flour & cold water, add to scalded milk. Cook 15 minutes. Beat 2 eggs, add ¾ C. sugar, add & Cook 2 minutes. Cool & add vanilla and Cream. Freeze.', note:'This is good —' },
+  { slug:'hawaiian-tapioca-cream', title:'Hawaiian Tapioca Cream', page:53, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['⅔ C. quick cooking tapioca','⅓ C. scalded milk','½ C. Sugar, ½ T. Salt (cook 15 min)','2 slightly beaten egg yolks','14 oz. can crushed pineapple, drained','3 stiffly beaten egg whites','1 T. lemon juice'],
+    method:'Mix tapioca with milk, sugar and salt; cook 15 min. Add yolks; cook 3 more min. Pour over beaten whites. Add lemon juice. Cool. Serve with slightly sweetened whipped cream.', note:'' },
+  { slug:'bing-cherry-refrigerator-salad', title:'Bing Cherry Refrigerator Salad', page:103, source:'clipping', contributor:'', category:'pies',
+    ingredients:['2 eggs, beaten','2 tablespoons sugar','⅓ cup lemon juice','Dash salt','¼ cup butter','2 cups miniature marshmallows','1 can small pineapple chunks, drained','1 can Bing cherries, drained and halved','1 cup chopped pecans','1 cup whipping cream, whipped'],
+    method:'Cook eggs, sugar, lemon juice, and salt in double boiler until thick. Add butter and marshmallows; stir until nearly melted. Cool until partly thickened. Fold in fruit, pecans, and whipped cream. Chill until firm. Serves 8–10.',
+    attr:'' },
+
+  // PIES
+  { slug:'lemon-pie', title:'Lemon Pie', page:61, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['1 C. Sugar','1½ C. H₂O','2 T. Cornstarch','4 T. Flour','1 T. Butter','½ T. Salt','Juice of 1 lemon','3 egg yolks'],
+    method:'Top pie with 3 egg whites.', note:'Pyrex Pie Plates very good' },
+  { slug:'custard-pie', title:'Custard Pie', page:61, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['3 eggs','Nutmeg','2 C. milk','½ C. Sugar','¼ T. Salt'],
+    method:'Bake 60 min, 350°.', note:'' },
+  { slug:'lemon-cake-pie', title:'Lemon Cake Pie', page:62, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['1 T. butter','1 C. sugar','2 eggs (Separated)','2 T. flour','½ T. Salt','1 C. milk','1 lemon, juice'],
+    method:'Cream butter and sugar, stir in beaten egg yolks, flour, salt & milk, lemon juice. Fold in stiffly beaten egg whites and pour into a rich unbaked pie shell. Bake at 450° for 15 minutes, then reduce heat to 325° for 25 minutes longer.', note:'' },
+  { slug:'rochester-school-pumpkin-pie', title:'Rochester School Pumpkin Pie', page:63, source:'handwritten', contributor:'', category:'pies',
+    intro:'From Baking School, 1916.',
+    ingredients:['1½ C. Pumpkin','¾ C. sugar','1 T. Cinnamon','½ T. nutmeg','½ T. cloves','½ T. Ginger','½ T. Salt','1 T. melted butter','2 T. Molasses','2 C. Milk','2 eggs'],
+    method:'Mix ingredients and bake in one crust.', note:'Baking School 1916' },
+  { slug:'mock-apple-pie', title:'Mock Apple Pie', page:63, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['2 Cups water','1 Cup sugar','2 tsp. Cream of Tartar','20 whole Ritz Crackers'],
+    method:'Boil water, sugar, and cream of tartar 5 minutes. Add crackers, boil 2 minutes more without stirring. Pour immediately into unbaked pie crust. Sprinkle with Sugar, Cinnamon & Nutmeg — dot with butter before baking. 375 to 400°. Chill & Serve with whipped cream.', note:'' },
+  { slug:'pumpkin-pie', title:'Pumpkin Pie', page:60, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['2 eggs well beaten','1½ C. Canned pumpkin','1¾ cups milk','2 T. melted butter','¾ C. brown Sugar','½ T. Salt','1 T. cinnamon','1 t. nutmeg','½ T. ginger'],
+    method:'Filling warmed before putting in pie crust improves flavor.', note:'' },
+  { slug:'butterscotch-chiffon-pie', title:'Butterscotch Chiffon Pie', page:60, source:'handwritten', contributor:'', category:'pies',
+    ingredients:['1 envelope plain gelatin soaked in ½ C. cold water','3 egg yolks','1 T. Salt','1 C. brown sugar','1 C. Scalded milk','2 T. butter','Vanilla','3 egg whites with ½ C. Sugar beaten in'],
+    method:'Mix and cook yolks, salt, brown sugar, milk, butter until custard-like (~6 min). Add soaked gelatin; stir until dissolved. Cool. Add vanilla, fold in beaten whites. Pour in pie shell and chill.', note:'' },
+
+  { slug:'grace-cocoa-syrup', title:'Grace Cocoa Syrup', page:100, source:'handwritten', contributor:'grace', category:'frostings',
+    ingredients:['½ C. Cocoa','1 C. Cold water','1½ C. Sugar','1 T. Vanilla','Salt'],
+    method:'Mix, add water, boil for 3 min.', note:'Grace Weber' },
+
+  // FROSTINGS
+  { slug:'7-minute-frosting', title:'7-Minute Frosting', page:49, source:'clipping', contributor:'', category:'frostings',
+    intro:'Fluffy and delicate cooked frosting.',
+    ingredients:['2 unbeaten egg whites','1½ cups sugar','Few grains salt','½ cup cold water','2 teaspoons light corn syrup','1 teaspoon vanilla'],
+    method:'Combine all except vanilla in top of double boiler. Beat over boiling water 7 minutes until frosting stands in stiff peaks. Remove from heat, add vanilla, beat until thick enough to spread.',
+    attr:'' },
+  { slug:'bakers-frosting', title:"Baker's Frosting", page:50, source:'handwritten', contributor:'', category:'frostings',
+    ingredients:['¼ C. butter','½ C. Veg. Shortening (soft)','2 C. Powdered Sugar','2 egg Whites','1 T. Vanilla'],
+    method:'Put all in a bowl & beat until light & fluffy.', note:'Very good!' },
+  { slug:'chocolate-butter-frosting', title:'Chocolate Butter Frosting', page:51, source:'clipping', contributor:'county', category:'frostings',
+    ingredients:['2½ tablespoons soft butter','2 tablespoons boiling water','1 teaspoon vanilla','4 tablespoons cream','2 cups confectioners\' sugar','1½ squares bitter chocolate, melted'],
+    method:'Cream butter. Add vanilla and mix. Add ½ cup confectioners\' sugar and mix well. Add boiling water. Then add rest of sugar alternately with cream. Add melted chocolate. Mix thoroughly.',
+    attr:'Miss Rita May Tharinger' },
+  { slug:'jiffy-chocolate-frosting', title:'Jiffy Chocolate Frosting', page:52, source:'clipping', contributor:'', category:'frostings',
+    intro:'2 recipe makes 4 cakes.',
+    ingredients:['1 lb. marshmallows','2 squares unsweetened chocolate','3 tbsp. light corn syrup','1 cup butter','4 cups sifted confectioners\' sugar','2 tsp. vanilla','1 tsp. salt'],
+    method:'Combine marshmallows, chocolate, syrup and butter in double boiler; cook until melted. Blend milk and sugar. Add chocolate mixture, vanilla and salt. Mix until smooth. Makes enough to frost top and sides of three 8-inch layers.',
+    attr:'' },
+
+  // PICKLES & PRESERVES
+  { slug:'celery-pickles', title:'Celery Pickles', page:81, source:'clipping', contributor:'county', category:'pickles',
+    ingredients:['Cucumbers, cut lengthwise','Celery, crisp (soaked in cold water 3 hours)','1 small onion per jar','1 quart vinegar','1 cup sugar','½ cup salt'],
+    method:'Place a small onion in bottom of each jar. Boil vinegar, sugar, salt. Stand cucumbers in jars with alternate pieces of crisp celery. Pour boiling liquid over all and seal.',
+    attr:'Barron County Wife' },
+  { slug:'dill-pickles', title:'Dill Pickles', page:81, source:'clipping', contributor:'county', category:'pickles',
+    ingredients:['6 quarts water','2 cups salt','3 cups vinegar','Cucumbers (about 100)','Dill','1 teaspoon ground alum per jar','2 small red peppers per jar'],
+    method:'Boil water, salt and vinegar; let come to a boil. Wash pickles, dry, pack in fruit jars with dill, alum, and red peppers. Cover with boiling-hot mixture and seal. Ready in about three weeks.',
+    attr:'Mrs. I. M. F., West Bend, Wis.' },
+  { slug:'my-pickle-recipe', title:'My Pickle Recipe', page:82, source:'handwritten', contributor:'', category:'pickles',
+    ingredients:['5 lb. small Cucumbers','1 qt. vinegar','2 C. sugar','Salt','1 T. mustard seed','1 T. Cinnamon','1 t. allspice','1 t. cloves'],
+    method:'Soak cucumbers over night in 2 T. salt to 1 qt. water. Next morning heat brine. Heat 5 times every 2 days — then Can.', note:'' },
+  { slug:'cherry-hill-pickles', title:'Cherry Hill Pickles', page:83, source:'handwritten', contributor:'', category:'pickles',
+    ingredients:['8 qts. water','1 C. salt','½ C. Vinegar','Cherry leaves & dill','1 C. vinegar','1 C. sugar','Mixed spices'],
+    method:'Boil brine and cool; pour over pickles with cherry leaves & dill. Let stand 2 weeks. Pack in jars and pour over hot syrup of vinegar, sugar, and mixed spices.', note:'' },
+  { slug:'mas-tomato-catsup', title:"Ma's Tomato Catsup", page:84, source:'handwritten', contributor:'ma', category:'pickles',
+    ingredients:['1 gal. of tomatoes, after straining','1 pt. vinegar','2 T. sugar','4 T. salt','½ T. mustard','½ T. Cheyenne pepper','1 T. mixed spices','1 T. chili powder','½ T. cloves','½ T. ginger','½ T. allspice','½ T. black pepper'],
+    method:'Boil 2 or 3 hrs.', note:'' },
+  { slug:'hedvig-catsup', title:'Hedvig Catsup', page:85, source:'handwritten', contributor:'', category:'pickles',
+    ingredients:['1 bu. ripe tomatoes — boil & strain','4 T. whole cloves','4 T. allspice','3 inches stick Cinnamon (tied in cloth)','8 C. Sugar','8 C. vinegar','16 T. salt','2 rounded T. red pepper','2 rounded T. paprika','2 rounded T. ground Mustard'],
+    method:'Boil 3 or 4 hrs.', note:'Cut through tomatoes & squeeze out juice — seeds are done away with them.' },
+  { slug:'tomato-soup', title:'Tomato Soup', page:87, source:'handwritten', contributor:'', category:'pickles',
+    ingredients:['1 pk. tomatoes','6 med. onions','2 bundles celery','2 Green peppers','1 bunch parsley','½ C. Sugar','½ C. flour','½ C. Salt'],
+    method:'Boil all till tender, then strain. Return to fire, add sugar, flour, salt. Boil & can.', note:'' },
+  { slug:'cherry-dill-pickles', title:'Cherry-Dill Pickles', page:110, source:'handwritten', contributor:'', category:'pickles',
+    ingredients:['Pickles (whole, as many as wanted)','Cherry leaves','Dill','1 cup salt (for all)','2 cups sugar','1 cup vinegar','Stick cinnamon','About 5 whole cloves per pint'],
+    method:'PUT PICKLES WHOLE IN A STONE JAR, PUTTING CHERRY LEAVES & DILL, SPRINKLE WITH SALT BETWEEN EACH LAYER. COVER WITH ENOUGH WATER. WEIGHT DOWN. LET STAND TWO WEEKS. WASH THOROUGHLY & CUT INTO PIECES ABOUT 1½ INCH. PUT IN FRUIT JARS. POUR OVER VERY HOT SYRUP & SEAL.',
+    note:'Mrs. C. Knuth. — END.' },
+  { slug:'raw-cranberry-sauce', title:'Raw Cranberry Sauce', page:74, source:'handwritten', contributor:'', category:'pickles',
+    ingredients:['1 lb. Cranberries, ground','1 orange rind, ground','1 cup sugar to every cup of mixture'],
+    method:'Let stand over nite before using.', note:'' },
+  { slug:'alma-relish', title:'Alma Relish', page:77, source:'handwritten', contributor:'', category:'pickles',
+    ingredients:['1 doz. red peppers','1 doz. green Peppers (add a few hot)','15 large onions','2½ cups water + 1 C. vinegar','1 cup water','2 cup vinegar','3 C. Sugar','3 Tbl. Salt'],
+    method:'Grind peppers and onions. Pour hot water over, stand 5 min, drain. Cover with 2½ cups water + 1 C. vinegar, stand 5 min, drain. Boil peppers in syrup of water, vinegar, sugar, salt for 12 min & can.', note:'' },
+
+  // SAVORY
+  { slug:'mac-arthur-hash', title:'Mac Arthur Hash', page:57, source:'handwritten', contributor:'', category:'savory',
+    ingredients:['1 large onion, browned','1½ lb. Hamburger','1 C. celery, cooked','3 cup Noodles (cooked, drained)','1 can whole kernel corn','1 can pimientos, cut up','1 can mushrooms','1 can chicken noodle soup or beef broth'],
+    method:'Fry onion and hamburger. Cook celery until done. Cook noodles 5 min, drain, run cold water through. Mix all together. Pour over 1 can chicken noodle soup and equal amount of juice.',
+    note:'' },
+  { slug:'turkey-dressing', title:'Turkey Dressing', page:79, source:'handwritten', contributor:'', category:'savory',
+    intro:'Used for Busy Bees. Scant double recipe sufficient for 60 people at Bowling Banquet, plus 20 cooks — some left — would feed 75.',
+    ingredients:['3½ lb. bread','1½ lb. Hamburger','1½ lb. pork sausage','¼ lb. Bacon','Salt & pepper','Poultry Seasoning & Sage','3 C. milk','1 lb. onions (= 3 large)','1½ lb. celery','Water as needed'],
+    method:'', note:'' },
+  { slug:'barbecue-sauce-wieners', title:'Barbecue Sauce Wieners', page:58, source:'handwritten', contributor:'', category:'savory',
+    ingredients:['1½" wieners — prick skins well','1 medium onion, cut up','2 T. butter','2 T. vinegar','2 T. brown sugar','4 T. lemon juice','1 C. catsup','3 T. Worcestershire Sauce','½ T. prepared Mustard','½ C. water','Salt, Red Pepper','½ C. Chopped celery'],
+    method:'Pour sauce over wieners, bake in open dish for 45 minutes at 350°.', note:'' },
+  { slug:'meat-loaf', title:'Meat Loaf', page:56, source:'clipping', contributor:'', category:'savory',
+    ingredients:['1 Pound Hamburger','1 Egg, Well Beaten','¾ Teaspoon Pepper','½ Cup Coarse Cracker Crumbs','2 Tablespoons Chopped Onion','2 Tablespoons Melted Bacon Fat','1½ Cup Bran Flakes','1¾ Cups Milk','3 Slices Bacon'],
+    method:'Combine all ingredients except bacon. Season to taste. Mix thoroughly. Form in loaf. Place in baking pan. Place bacon over top. Bake in moderate oven (400°F.) one hour.',
+    attr:'The Household Searchlight' },
+  { slug:'green-squash', title:'Green Squash', page:80, source:'handwritten', contributor:'', category:'savory',
+    ingredients:['Green squash (small — peel & seed)','Bacon fat, butter & oil','1 Onion, medium','4 green peppers, shredded thin','2 potatoes medium, sliced','Canned tomatoes','Salt, pepper, basil, parsley, oregano'],
+    method:'Fry onion and peppers. Add squash — fry only till transparent, not brown. Add potatoes sliced for raw fry, then add canned tomatoes and cook till done. Season.', note:'' },
+  { slug:'goulash', title:'Goulash', page:55, source:'clipping', contributor:'', category:'savory',
+    ingredients:['2 pounds hamburger','Several onions','Two 8-oz. packages macaroni or spaghetti','Two small cans tomato soup'],
+    method:'Fry hamburger with onions. Boil macaroni or spaghetti. Add the fried hamburger and cook together a few minutes. Add two small cans tomato soup and let simmer a few minutes but do not boil. Serve at once.',
+    attr:'' },
+  { slug:'tomato-juice', title:'Tomato Juice', page:86, source:'handwritten', contributor:'', category:'savory',
+    ingredients:['1 T. sugar to 1 qt. juice','1 T. salt to 1 qt. juice','Juice of lemon (may be added)','Cloves'],
+    method:'Boil 5 minutes & seal.', note:'About 5 gallon of liquid to 1 full bu. of Tomatoes.' },
+
+  // SALADS
+  { slug:'cabbage-jello-salad', title:'Cabbage Jello Salad', page:69, source:'handwritten', contributor:'', category:'salads',
+    ingredients:['1 pkg. Lime Jello (or orange)','1 C. hot water','½ C. cold water','2 T. lemon juice or vinegar','½ C. real mayonnaise','¼ T. Salt, pepper','2 C. Cabbage, chopped fine','2 T. green pepper, chopped','1 T. Onion, chopped','½ Cucumber'],
+    method:'Mix Jello ingredients with beater; put in ice 15 min; beat till fluffy. Fold in vegetables.', note:'' },
+  { slug:'overnight-salad', title:'Overnight Salad', page:73, source:'handwritten', contributor:'', category:'salads',
+    intro:'Mildred\'s recipe.',
+    ingredients:['1 lb. marshmallows, cut','1 lb. red or green grapes','1 No. 3½ can pineapples','3 egg yolks','Juice of 1 lemon','½ C. milk (boil till thick)'],
+    method:'Mix fruit and marshmallows. Boil dressing until thick. Mix and let stand over nite. In morning add more whipped cream.', note:'Mildred' },
+  { slug:'fruit-salad-mixture', title:'Fruit Salad', page:74, source:'handwritten', contributor:'', category:'salads',
+    ingredients:['2 lb. grapes, tender, green','4 apples, tender','6 bananas','1 large can pineapple','Red Maraschino Cherries, 1 can','Peaches'],
+    method:'', note:'' },
+];
+
+// ─── CONTRIBUTOR MAP ─────────────────────────────────────────────────────────
+const CONTRIB_MAP = {
+  ma: CAST.find(c=>c.slug==='ma'),
+  grandma: CAST.find(c=>c.slug==='grandma'),
+  agnes: CAST.find(c=>c.slug==='agnes'),
+  lena: CAST.find(c=>c.slug==='lena'),
+  iva: CAST.find(c=>c.slug==='iva'),
+  mollie: CAST.find(c=>c.slug==='mollie'),
+  grace: CAST.find(c=>c.slug==='grace'),
+  gretchen: CAST.find(c=>c.slug==='gretchen'),
+  county: CAST.find(c=>c.slug==='county'),
+};
+
+// ─── ROUTING ─────────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+
+function navigate(page, param) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  window.scrollTo(0,0);
+
+  if (page === 'home') {
+    document.getElementById('page-home').classList.add('active');
+    document.getElementById('nav-home').classList.add('active');
+  } else if (page === 'cast') {
+    document.getElementById('page-cast').classList.add('active');
+    document.getElementById('nav-cast').classList.add('active');
+    renderCastFull();
+  } else if (page === 'cast-detail') {
+    document.getElementById('page-cast-detail').classList.add('active');
+    document.getElementById('nav-cast').classList.add('active');
+    renderCastDetail(param);
+  } else if (page === 'recipes') {
+    document.getElementById('page-recipes').classList.add('active');
+    document.getElementById('nav-recipes').classList.add('active');
+    renderRecipes(currentFilter);
+  } else if (page === 'recipe') {
+    document.getElementById('page-recipe').classList.add('active');
+    renderRecipeDetail(param);
+  } else if (page === 'about') {
+    document.getElementById('page-about').classList.add('active');
+    document.getElementById('nav-about').classList.add('active');
+  }
+}
+
+function navigateCat(cat) {
+  currentFilter = cat;
+  navigate('recipes');
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cat === cat);
+  });
+  document.getElementById('nav-' + cat)?.classList.add('active');
+}
+
+function setFilter(cat, el) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRecipes(cat);
+}
+
+// ─── PAGE SCANS ──────────────────────────────────────────────────────────────
+function scanSrc(page) {
+  return `pages/pg-${String(page).padStart(3,'0')}.jpg`;
+}
+function openScan(page, event) {
+  if (event) event.stopPropagation();
+  const lb = document.getElementById('scan-lb');
+  document.getElementById('scan-img').src = scanSrc(page);
+  lb.classList.add('open');
+}
+function closeScan() {
+  document.getElementById('scan-lb').classList.remove('open');
+}
+
+// ─── RENDER HELPERS ──────────────────────────────────────────────────────────
+function makeCard(r, compact) {
+  const lim = compact ? 5 : 8;
+  const ings = r.ingredients.slice(0, lim).join('\n');
+  const more = r.ingredients.length > lim ? `\n+ ${r.ingredients.length - lim} more…` : '';
+  if (r.source === 'handwritten') {
+    return `<div class="card-hw" onclick="navigate('recipe','${r.slug}')">
+      <div class="card-hw-inner">
+        <div class="card-meta">handwritten · pg. ${r.page}${r.contributor && CONTRIB_MAP[r.contributor] ? ' · ' + CONTRIB_MAP[r.contributor].name : ''}<a class="scan-link" href="${scanSrc(r.page)}" target="_blank" onclick="event.stopPropagation();" title="View page scan">📄</a></div>
+        <div class="card-title-hw">${r.title}</div>
+        <div class="card-ingredients-hw">${ings.replace(/\n/g,'<br>')}${more ? '<br><em>'+more+'</em>' : ''}</div>
+        ${r.note ? `<div class="card-note-hw">${r.note}</div>` : ''}
+      </div>
+    </div>`;
+  } else {
+    return `<div class="card-clip" onclick="navigate('recipe','${r.slug}')">
+      <div class="card-clip-inner">
+        <div class="card-meta">clipping · pg. ${r.page}<a class="scan-link" href="${scanSrc(r.page)}" target="_blank" onclick="event.stopPropagation();" title="View page scan">📄</a></div>
+        <div class="card-title-clip">${r.title}</div>
+        ${r.intro ? `<div class="card-ingredients-clip" style="font-style:italic;margin-bottom:6px;">${r.intro}</div>` : ''}
+        <div class="card-ingredients-clip">${ings.replace(/\n/g,'<br>')}${more ? '<br><em>'+more+'</em>' : ''}</div>
+        ${r.attr ? `<div class="card-attr">— ${r.attr}</div>` : ''}
+      </div>
+    </div>`;
+  }
+}
+
+function renderRecipes(cat) {
+  const list = cat === 'all' ? RECIPES : RECIPES.filter(r => r.category === cat);
+  const el = document.getElementById('recipes-grid');
+  if (!list.length) { el.innerHTML = '<div class="empty">No recipes in this category.</div>'; return; }
+  el.innerHTML = list.map(r => makeCard(r, true)).join('');
+}
+
+function castLabel(c) {
+  if (c.slug === 'county') return 'county network';
+  if (c.slug === 'owner')  return 'the book\'s keeper';
+  const n = RECIPES.filter(r => r.contributor === c.slug).length;
+  return n + ' recipe' + (n !== 1 ? 's' : '');
+}
+
+function renderCastFull() {
+  document.getElementById('cast-grid-full').innerHTML = CAST.map(c =>
+    `<div class="cast-card" onclick="navigate('cast-detail','${c.slug}')">
+      <div class="cast-avatar" style="background:${c.color};">${c.initials}</div>
+      <div class="cast-name">${c.name}</div>
+      <div class="cast-count">${castLabel(c)}</div>
+    </div>`
+  ).join('');
+}
+
+function renderCastDetail(slug) {
+  const c = CAST.find(x => x.slug === slug);
+  if (!c) return;
+  document.getElementById('cd-avatar').style.background = c.color;
+  document.getElementById('cd-avatar').textContent = c.initials;
+  document.getElementById('cd-name').textContent = c.name;
+  document.getElementById('cd-desc').textContent = c.desc;
+  const recipes = RECIPES.filter(r => r.contributor === slug);
+  const el = document.getElementById('cd-recipes');
+  if (!recipes.length) { el.innerHTML = '<div class="empty">No directly attributed recipes.</div>'; return; }
+  el.innerHTML = recipes.map(r => makeCard(r, true)).join('');
+}
+
+function renderRecipeDetail(slug) {
+  const r = RECIPES.find(x => x.slug === slug);
+  if (!r) return;
+  const cont = CONTRIB_MAP[r.contributor];
+  let html = '';
+  if (r.source === 'handwritten') {
+    html = `<div class="detail-back" onclick="navigate('recipes')">← Back to recipes</div>
+    <div class="detail-card-hw">
+      <div class="detail-card-hw-inner">
+        <div class="detail-meta">handwritten · pg. ${r.page}${cont ? ' · ' + cont.name : ''} &nbsp;<a class="scan-link" href="${scanSrc(r.page)}" target="_blank" onclick="event.stopPropagation();">📄 view scan</a></div>
+        <div class="detail-title-hw">${r.title}</div>
+        ${r.intro ? `<div class="detail-method-hw" style="margin-top:0;margin-bottom:1rem;">${r.intro}</div>` : ''}
+        <hr class="detail-divider">
+        <div class="detail-ingredients-hw">${r.ingredients.map(i=>`— ${i}`).join('<br>')}</div>
+        ${r.method ? `<hr class="detail-divider"><div class="detail-method-hw">${r.method}</div>` : ''}
+        ${r.note ? `<div class="detail-note-hw">${r.note}</div>` : ''}
+      </div>
+    </div>`;
+  } else {
+    html = `<div class="detail-back" onclick="navigate('recipes')">← Back to recipes</div>
+    <div class="detail-card-clip">
+      <div class="detail-card-clip-inner">
+        <div class="detail-meta">newspaper clipping · pg. ${r.page} &nbsp;<a class="scan-link" href="${scanSrc(r.page)}" target="_blank" onclick="event.stopPropagation();">📄 view scan</a></div>
+        <div class="detail-title-clip">${r.title}</div>
+        ${r.intro ? `<div class="detail-intro">${r.intro}</div>` : ''}
+        <hr class="detail-divider-clip">
+        <div class="detail-ingredients-clip">${r.ingredients.map(i=>`<div class="detail-ing-item">${i}</div>`).join('')}</div>
+        ${r.method ? `<hr class="detail-divider-clip"><div class="detail-method-clip">${r.method}</div>` : ''}
+        ${r.note ? `<div class="detail-intro" style="margin-top:1rem;">${r.note}</div>` : ''}
+        ${r.attr ? `<div class="detail-attr">— ${r.attr}</div>` : ''}
+      </div>
+    </div>`;
+  }
+  document.getElementById('recipe-detail-content').innerHTML = html;
+}
+
+// Keyboard: Esc closes scan lightbox
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('scan-lb').classList.contains('open')) closeScan();
+});
+
+// ─── HOME PAGE ───────────────────────────────────────────────────────────────
+function renderHome() {
+  // Stats
+  const hw = RECIPES.filter(r=>r.source==='handwritten').length;
+  const cl = RECIPES.filter(r=>r.source==='clipping').length;
+  const contribs = new Set(RECIPES.map(r=>r.contributor).filter(Boolean)).size;
+  document.getElementById('stat-recipes').textContent = RECIPES.length;
+  document.getElementById('stat-hw').textContent = hw;
+  document.getElementById('stat-clip').textContent = cl;
+  document.getElementById('stat-contrib').textContent = contribs;
+
+  // Featured — hand-pick a mix of handwritten + clipping across categories
+  const featured = [
+    'hooters-surprise-cookies',
+    'christmas-refrigerator-cookies',
+    'mas-devil-food',
+    'a-mans-cake',
+    'rochester-school-pumpkin-pie',
+    'cherry-dill-pickles',
+  ].map(s => RECIPES.find(r=>r.slug===s)).filter(Boolean);
+  document.getElementById('home-featured').innerHTML = featured.map(r=>makeCard(r,true)).join('');
+
+  document.getElementById('home-cast').innerHTML = CAST.map(c =>
+    `<div class="cast-card" onclick="navigate('cast-detail','${c.slug}')">
+      <div class="cast-avatar" style="background:${c.color};">${c.initials}</div>
+      <div class="cast-name">${c.name}</div>
+      <div class="cast-count">${castLabel(c)}</div>
+    </div>`
+  ).join('');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderHome();
+navigate('home');
+</script>
+</body>
+</html>
